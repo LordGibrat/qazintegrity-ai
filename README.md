@@ -1,51 +1,42 @@
 # QazIntegrity AI
 
-**An explainable procurement-risk dashboard for human review.** It highlights records with unusual patterns and shows the signals behind each score.
-
-[Run the demo](#run-the-demo) · [Optional API mode](#optional-live-data-mode) · [Scope](#limitations-and-next-steps)
+An explainable dashboard that helps reviewers prioritise Kazakhstan procurement records for follow-up.
 
 ## What it does
 
-QazIntegrity turns procurement records into an auditable risk score using signals such as:
+- Scores records using rules for price deviations, single-bid tenders, repeat winners, agency concentration and amendments.
+- Shows the reasons behind each score in a searchable dashboard with risk-level filters.
+- Includes synthetic procurement data so you can try the workflow locally. Scores help reviewers decide what to inspect. Check the underlying records before drawing conclusions.
 
-- deviation from a benchmark price;
-- low competition;
-- repeat-winner concentration;
-- agency concentration;
-- contract amendments.
+## Tech stack
 
-The output is a prioritisation aid for auditors—not a finding of misconduct. Every demo record is synthetic and the score is designed to show why a record was prioritised.
+- **Python 3 standard library** for CSV ingestion, rule-based scoring and a local JSON API built with `http.server`.
+- **HTML, CSS and vanilla JavaScript** for the dashboard. No third-party packages or frontend build are required.
 
-## Run the demo
+## Run locally
 
-```powershell
+With Python 3 installed, clone the repository and start the server from the project directory:
+
+```sh
+git clone https://github.com/LordGibrat/qazintegrity-ai.git
+cd qazintegrity-ai
 python work/api_server.py
 ```
 
-Open <http://127.0.0.1:8765>.
+Open <http://127.0.0.1:8765>. The dashboard loads the bundled synthetic data when no API token is set. Search for `road` or select a risk level to explore the results. Press Ctrl+C in the terminal to stop the server.
 
-Useful endpoints:
+You can also generate a standalone HTML report with `python work/qazintegrity_ai.py` and open `outputs/qazintegrity_static_dashboard.html` directly in a browser.
 
-```text
-GET  /api/v1/health
-GET  /api/v1/stats
-GET  /api/v1/procurements?limit=20&q=road
-POST /api/v1/refresh
-```
+### API quick check
 
-The demo works without credentials and uses the clearly labelled synthetic dataset.
+- [Health check](http://127.0.0.1:8765/api/v1/health)
+- [Summary statistics](http://127.0.0.1:8765/api/v1/stats)
+- [Example record search](http://127.0.0.1:8765/api/v1/procurements?limit=20&q=road)
 
-## Optional live-data mode
+## Optional live data
 
-The server can normalize records from the official Kazakhstan procurement API when a valid token is supplied through the environment:
+The server includes a connector for the official Kazakhstan procurement API. Follow the [API enablement guide](outputs/API_ENABLEMENT_GUIDE.md) to set `QAZINTEGRITY_API_TOKEN` in your server environment. Keep the token outside Git and frontend code. The refresh endpoint targets the upstream API and requires a valid token.
 
-```powershell
-$env:QAZINTEGRITY_API_TOKEN = "your-token"
-python work/api_server.py
-```
+## Project status
 
-Never commit the token or place it in frontend code. Setup details are in [`outputs/API_ENABLEMENT_GUIDE.md`](outputs/API_ENABLEMENT_GUIDE.md).
-
-## Limitations and next steps
-
-The MVP is not an automated investigation system. A production version would need auditor-validated labels, precision/recall and false-positive measurement, Kazakh/Russian text support, authentication, rate limiting, a database cache, and appeal and privacy controls. Live procurement records may not contain every field required by every signal, so unsupported signals are not fabricated.
+This is a local prototype. Live contract records can lack fields used by the demo rules. Operational use would require validation with auditors, measured false positives, access controls and a review process.
