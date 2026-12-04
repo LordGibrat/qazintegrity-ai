@@ -37,6 +37,18 @@ You can also generate a standalone HTML report with `python work/qazintegrity_ai
 
 The server includes a connector for the official Kazakhstan procurement API. Follow the [API enablement guide](outputs/API_ENABLEMENT_GUIDE.md) to set `QAZINTEGRITY_API_TOKEN` in your server environment. Keep the token outside Git and frontend code. The refresh endpoint targets the upstream API and requires a valid token.
 
+## How scoring works
+
+| Signal | Points |
+| --- | --- |
+| Bid more than 25% above the benchmark | 30 |
+| Single-bid tender | 25 |
+| Supplier with three or more wins | 20 |
+| Agency with two or more tenders and one winner | 15 |
+| Tender was amended | 10 |
+
+A score of 60 or more is **high**, 35 or more is **medium**, otherwise **low**. Run the tests with `python -m unittest discover -s tests -v`.
+
 ## Project status
 
 This is a local prototype. Live contract records can lack fields used by the demo rules. Operational use would require validation with auditors, measured false positives, access controls and a review process.
