@@ -24,6 +24,7 @@ def read_records():
 
 def score_records(records):
     wins = Counter(r["supplier"] for r in records)
+    tenders = Counter(r["agency"] for r in records)
     agency_winners = defaultdict(set)
     for r in records:
         agency_winners[r["agency"]].add(r["supplier"])
@@ -38,9 +39,10 @@ def score_records(records):
         bid_count = _integer(r.get("bid_count"))
         if bid_count is not None and bid_count <= 1:
             score += 25; reasons.append("single-bid tender")
-        if wins[r["supplier"]] >= 3:
+        if r["supplier"] != "Unknown supplier" and wins[r["supplier"]] >= 3:
             score += 20; reasons.append("supplier wins repeatedly")
-        if len(agency_winners[r["agency"]]) == 1:
+        if (r["agency"] != "Unknown agency" and tenders[r["agency"]] >= 2
+                and len(agency_winners[r["agency"]]) == 1):
             score += 15; reasons.append("agency has one recurring winner")
         amendments = _integer(r.get("amendments"))
         if amendments is not None and amendments != 0:
